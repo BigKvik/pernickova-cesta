@@ -393,3 +393,327 @@
             <circle cx="0" cy="-1" r="3" fill="#ff595e" />
             <circle cx="0" cy="11" r="3" fill="#ffca3a" />
           </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="quiz-card">
+      <div>
+        <div class="badge-row">
+          <span id="categoryBadge">Vyjmenované slovo po B</span>
+          <span id="remainingBadge">Zbývá: 30 kroků</span>
+        </div>
+        <div class="word-box" id="wordBox">b<span class="gap-slot" id="gapSlot">_</span>t</div>
+        <div class="hint-text" id="hintText">Vyber správné písmeno, aby perníček postoupil dopředu.</div>
+      </div>
+
+      <div class="answer-grid">
+        <button class="btn-choice" id="choiceSoft" type="button">i</button>
+        <button class="btn-choice" id="choiceHard" type="button">y</button>
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        Připraveni! Správná odpověď = +1 krok, špatná = −1 krok.
+      </div>
+
+      <button class="btn-next" id="nextBtn" type="button" disabled>Další slovo →</button>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeQrBtn" type="button">✕</button>
+      <h2 id="qrTitle" style="margin-top:0;">QR kód pro tablety</h2>
+      <p style="margin:0; color:#5e3a23;">Žáci načtou kód fotoaparátem a otevřou hru přímo na tabletu.</p>
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="240" height="240"></canvas>
+      </div>
+      <div class="url-row">
+        <input id="qrUrlInput" type="url" placeholder="https://bigkvik.github.io/pernickova-cesta/" />
+        <button class="btn-qr" id="updateQrBtn" type="button">Aktualizovat</button>
+      </div>
+      <div class="warning-note" id="fileWarning" style="display:none;">
+        Soubor je otevřený lokálně (<code>file://</code>). Pro sdílení na tablety vložte veřejnou URL (např. GitHub Pages).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORDS = [
+      { before: "b", after: "t", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "být (někde) / bydlet" },
+      { before: "ob", after: "vatel", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bydlet" },
+      { before: "př", after: "bytek", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bydlet" },
+      { before: "náb", after: "tek", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova nábytek / bydlet" },
+      { before: "b", after: "strý", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "rychlý, hbitý" },
+      { before: "b", after: "střina", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bystrý" },
+      { before: "b", after: "lit", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "kbelík / nádoba" },
+      { before: "b", after: "l", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "bylinka, rostlina" },
+      { before: "b", after: "linka", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova byl" },
+      { before: "b", after: "lož", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova byl" },
+      { before: "kob", after: "la", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "starší označení pro klisnu" },
+      { before: "b", after: "k", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "samice skotu" },
+      { before: "b", after: "ček", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova býk" },
+      { before: "b", after: "řina", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova býk" },
+      { before: "př", after: "bor", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "pozor: příbor (i)" },
+      { before: "b", after: "dlo", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "bydliště" },
+      { before: "dob", after: "t", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova dobýt (hrad)" },
+      { before: "od", after: "t", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova odbýt" },
+      { before: "záb", after: "r", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova zabývat se" },
+      { before: "b", after: "dlení", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bydlet" },
+
+      { before: "b", after: "t", ans: "ý", len: "long", cat: "Vyjmenované slovo", hint: "existovat, být doma" },
+      { before: "b", after: "k", ans: "ý", len: "long", cat: "Vyjmenované slovo", hint: "samec skotu" },
+      { before: "b", after: "val", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "od slova být" },
+      { before: "b", after: "vá", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "od slova být (často)" },
+      { before: "dob", after: "t", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "zmocnit se / zdolat" },
+      { before: "nab", after: "t", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "naložit, naplnit" },
+      { before: "přib", after: "t", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "přijít na návštěvu" },
+      { before: "zb", after: "t", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "zbavit se něčeho" },
+
+      { before: "b", after: "ložka", ans: "i", len: "short", cat: "Běžné slovo", hint: "měkké i po b" },
+      { before: "b", after: "tva", ans: "i", len: "short", cat: "Běžné slovo", hint: "boj, zápas" },
+      { before: "b", after: "cik", ans: "i", len: "short", cat: "Běžné slovo", hint: "předpona bi-" },
+      { before: "b", after: "ograf", ans: "i", len: "short", cat: "Běžné slovo", hint: "životopis" },
+      { before: "b", after: "rd", ans: "i", len: "short", cat: "Běžné slovo", hint: "čtyřmotorové letadlo" },
+      { before: "b", after: "zón", ans: "i", len: "short", cat: "Běžné slovo", hint: "vodní pták" },
+      { before: "b", after: "lión", ans: "i", len: "short", cat: "Běžné slovo", hint: "číslo 1 000 000 000" },
+      { before: "b", after: "skvit", ans: "i", len: "short", cat: "Běžné slovo", hint: "cukrovinka" },
+      { before: "b", after: "d", ans: "i", len: "short", cat: "Běžné slovo", hint: "koupel" },
+      { before: "b", after: "r", ans: "i", len: "short", cat: "Běžné slovo", hint: "pivo" },
+      { before: "b", after: "t", ans: "í", len: "long", cat: "Běžné slovo", hint: "mlátit, udeřit" },
+      { before: "b", after: "lí", ans: "í", len: "long", cat: "Běžné slovo", hint: "má bílou barvu" },
+      { before: "b", after: "d", ans: "í", len: "long", cat: "Běžné slovo", hint: "dívá se / sleduje" },
+      { before: "b", after: "dlo", ans: "í", len: "long", cat: "Běžné slovo", hint: "nástroj na bidýlko" }
+    ];
+
+    let totalSteps = 30;
+    let step = 0;
+    let okCount = 0;
+    let badCount = 0;
+    let soundOn = true;
+    let currentWord = null;
+    let answered = false;
+    let pool = [];
+    let coords = [];
+
+    const audioCtx = window.AudioContext ? new AudioContext() : null;
+    function playTone(freq, duration, type = "sine") {
+      if (!soundOn || !audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function generateSnakeCoords(count) {
+      const pts = [];
+      const rows = 5;
+      const startX = 95;
+      const endX = 875;
+      const startY = 95;
+      const endY = 545;
+      const rowStep = (endY - startY) / (rows - 1);
+      const totalNodes = count + 1;
+      const perRow = Math.ceil(totalNodes / rows);
+
+      for (let i = 0; i < totalNodes; i++) {
+        const r = Math.min(rows - 1, Math.floor(i / perRow));
+        const idxInRow = i - r * perRow;
+        const colsInRow = Math.max(1, Math.min(perRow, totalNodes - r * perRow));
+        const frac = colsInRow === 1 ? 0.5 : idxInRow / (colsInRow - 1);
+        const px = r % 2 === 0 ? startX + frac * (endX - startX) : endX - frac * (endX - startX);
+        const py = startY + r * rowStep;
+        pts.push({ x: Math.round(px), y: Math.round(py) });
+      }
+      return pts;
+    }
+
+    function renderBoard() {
+      coords = generateSnakeCoords(totalSteps);
+      const d = coords.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+      document.getElementById("trailOuter").setAttribute("d", d);
+      document.getElementById("trailInner").setAttribute("d", d);
+
+      const nodesLayer = document.getElementById("nodesLayer");
+      nodesLayer.innerHTML = "";
+      coords.forEach((p, i) => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        const r = totalSteps > 22 ? 15 : 18;
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", p.x);
+        circle.setAttribute("cy", p.y);
+        circle.setAttribute("r", r);
+        circle.setAttribute("fill", i === totalSteps ? "#ffd43b" : i === 0 ? "#8ce99a" : "#fff7ed");
+        circle.setAttribute("stroke", "#7d441f");
+        circle.setAttribute("stroke-width", "3");
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", p.x);
+        txt.setAttribute("y", p.y + 5);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", totalSteps > 22 ? "12" : "14");
+        txt.setAttribute("font-weight", "800");
+        txt.setAttribute("fill", "#3a1e0d");
+        txt.textContent = i === totalSteps ? "★" : i === 0 ? "S" : i;
+
+        g.appendChild(circle);
+        g.appendChild(txt);
+        nodesLayer.appendChild(g);
+      });
+
+      const last = coords[coords.length - 1];
+      document.getElementById("houseLayer").setAttribute("transform", `translate(${last.x + 40}, ${last.y - 68})`);
+      updatePlayerPos();
+    }
+
+    function updatePlayerPos() {
+      const p = coords[step] || coords[0];
+      document.getElementById("gingerbread").setAttribute("transform", `translate(${p.x}, ${p.y - 10})`);
+      document.getElementById("stepLabel").textContent = `${step} / ${totalSteps}`;
+      document.getElementById("remainingBadge").textContent = `Zbývá: ${Math.max(0, totalSteps - step)} kroků`;
+    }
+
+    function refillPool() {
+      const mode = document.getElementById("modeSelect").value;
+      const filtered = mode === "mix" ? WORDS : WORDS.filter(w => w.len === mode);
+      pool = [...filtered].sort(() => Math.random() - 0.5);
+    }
+
+    function nextQuestion() {
+      answered = false;
+      document.getElementById("nextBtn").disabled = true;
+      if (pool.length === 0) refillPool();
+      currentWord = pool.pop();
+
+      const isLong = currentWord.ans === "í" || currentWord.ans === "ý";
+      document.getElementById("choiceSoft").textContent = isLong ? "í" : "i";
+      document.getElementById("choiceHard").textContent = isLong ? "ý" : "y";
+      document.getElementById("choiceSoft").dataset.val = isLong ? "í" : "i";
+      document.getElementById("choiceHard").dataset.val = isLong ? "ý" : "y";
+
+      document.getElementById("categoryBadge").textContent = currentWord.cat;
+      document.getElementById("wordBox").innerHTML =
+        `${currentWord.before}<span class="gap-slot" id="gapSlot">_</span>${currentWord.after}`;
+      document.getElementById("hintText").textContent = `Nápověda: ${currentWord.hint}`;
+      document.getElementById("feedbackBox").className = "feedback";
+      document.getElementById("feedbackBox").textContent = "Vyber správné písmeno pro posun perníčka.";
+    }
+
+    function answer(chosen) {
+      if (answered) return;
+      answered = true;
+      const gap = document.getElementById("gapSlot");
+      gap.textContent = currentWord.ans;
+
+      const fb = document.getElementById("feedbackBox");
+      if (chosen === currentWord.ans) {
+        okCount++;
+        step = Math.min(totalSteps, step + 1);
+        gap.style.color = "#1f8a4c";
+        fb.className = "feedback ok";
+        fb.innerHTML = `<strong>Správně! (+1 krok)</strong><span>Slovo: ${currentWord.before}${currentWord.ans}${currentWord.after}</span>`;
+        playTone(660, 0.14);
+        setTimeout(() => playTone(880, 0.18), 110);
+      } else {
+        badCount++;
+        step = Math.max(0, step - 1);
+        gap.style.color = "#c92a2a";
+        fb.className = "feedback bad";
+        fb.innerHTML = `<strong>Chyba (−1 krok)</strong><span>Správně je <b>${currentWord.ans}</b> (${currentWord.hint}).</span>`;
+        playTone(230, 0.25, "triangle");
+      }
+
+      document.getElementById("okCount").textContent = okCount;
+      document.getElementById("badCount").textContent = badCount;
+      updatePlayerPos();
+
+      if (step >= totalSteps) {
+        fb.className = "feedback ok";
+        fb.innerHTML = `<strong>Hurá! Perníček je v chaloupce za kamarády!</strong><span>Klikni na „Znovu“ pro další kolo.</span>`;
+        document.getElementById("nextBtn").disabled = true;
+      } else {
+        document.getElementById("nextBtn").disabled = false;
+      }
+    }
+
+    function resetGame() {
+      totalSteps = Number(document.getElementById("lengthSelect").value);
+      step = 0;
+      okCount = 0;
+      badCount = 0;
+      document.getElementById("okCount").textContent = "0";
+      document.getElementById("badCount").textContent = "0";
+      refillPool();
+      renderBoard();
+      nextQuestion();
+    }
+
+    // QR modal + fallback přes veřejný obrázkový generátor při blokaci CDN
+    const qrCanvas = document.getElementById("qrCanvas");
+    const qr = typeof QRious === "function"
+      ? new QRious({ element: qrCanvas, size: 220, level: "M" })
+      : null;
+    const qrModal = document.getElementById("qrModal");
+    const qrUrlInput = document.getElementById("qrUrlInput");
+
+    function renderQrValue(val) {
+      if (!val) return;
+      if (qr) {
+        qr.value = val;
+        return;
+      }
+      const ctx = qrCanvas.getContext("2d");
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        ctx.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+        ctx.drawImage(img, 0, 0, qrCanvas.width, qrCanvas.height);
+      };
+      img.onerror = () => {
+        ctx.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+        ctx.fillStyle = "#5c2d16";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("QR se nepodařilo načíst", 35, 115);
+      };
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(val)}`;
+    }
+
+    function openQr() {
+      const isFile = window.location.protocol === "file:";
+      document.getElementById("fileWarning").style.display = isFile ? "block" : "none";
+      const initialUrl = isFile ? "https://bigkvik.github.io/pernickova-cesta/" : window.location.href;
+      qrUrlInput.value = initialUrl;
+      renderQrValue(initialUrl);
+      qrModal.classList.add("open");
+    }
+
+    document.getElementById("choiceSoft").addEventListener("click", e => answer(e.currentTarget.dataset.val));
+    document.getElementById("choiceHard").addEventListener("click", e => answer(e.currentTarget.dataset.val));
+    document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+    document.getElementById("resetBtn").addEventListener("click", resetGame);
+    document.getElementById("lengthSelect").addEventListener("change", resetGame);
+    document.getElementById("modeSelect").addEventListener("change", () => { refillPool(); nextQuestion(); });
+    document.getElementById("soundBtn").addEventListener("click", e => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? "🔊 Zvuk" : "🔇 Zvuk";
+    });
+    document.getElementById("qrBtn").addEventListener("click", openQr);
+    document.getElementById("closeQrBtn").addEventListener("click", () => qrModal.classList.remove("open"));
+    document.getElementById("updateQrBtn").addEventListener("click", () => {
+      const val = qrUrlInput.value.trim();
+      if (val) renderQrValue(val);
+    });
+    qrModal.addEventListener("click", e => { if (e.target === qrModal) qrModal.classList.remove("open"); });
+    window.addEventListener("keydown", e => { if (e.key === "Escape") qrModal.classList.remove("open"); });
+
+    resetGame();
+  </script>
+</body>
+</html>
