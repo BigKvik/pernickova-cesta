@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Perníčkova cesta – Vyjmenovaná slova po B</title>
+    <!-- Načtení Tailwind CSS pro responzivní rozvržení -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Spolehlivá knihovna QRious pro generování QR kódu přímo v prohlížeči -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <!-- Přátelské a dobře čitelné písmo pro děti -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Základní pohádkový zimně-perníkový styl */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top left, #2c4c6e 0%, #1d3557 42%, #132a1e 100%);
+            color: #fff8eb;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, .font-title {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+        }
+
+        /* Animace padajícího sněhu */
+        .snowflake {
+            position: fixed;
+            top: -15px;
+            color: rgba(255, 252, 245, 0.8);
+            pointer-events: none;
+            z-index: 1;
+            animation-name: snowfall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        @keyframes snowfall {
+            0% { transform: translateY(-15px) translateX(0px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.85; }
+            100% { transform: translateY(105vh) translateX(40px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Dřevěná/perníková tabule */
+        .wood-panel {
+            background: linear-gradient(160deg, #6b3d1e 0%, #4e2a12 100%);
+            border: 4px solid #f7e3c3;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.18);
+        }
+
+        .cream-card {
+            background: linear-gradient(180deg, #fffdf7 0%, #f9efe0 100%);
+            color: #3d210f;
+            border: 4px solid #d49a6a;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Plynulý přesun perníčka v SVG */
+        #gingerbreadHero {
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+
+        .hero-hop {
+            animation: hopAnim 0.55s ease-in-out;
+        }
+
+        @keyframes hopAnim {
+            0%, 100% { translate: 0 0; }
+            40% { translate: 0 -18px; }
+        }
+
+        .hero-sad {
+            animation: sadShake 0.45s ease-in-out;
+        }
+
+        @keyframes sadShake {
+            0%, 100% { rotate: 0deg; }
+            25% { rotate: -10deg; }
+            75% { rotate: 10deg; }
+        }
+
+        /* Mávání kamarádů u chaloupky */
+        .friend-wave {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: waveFriend 1.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes waveFriend {
+            0% { transform: rotate(-6deg); }
+            100% { transform: rotate(6deg); }
+        }
+
+        /* Svítící okna chaloupky při výhře */
+        .cottage-window-win {
+            fill: #fde047 !important;
+            filter: drop-shadow(0 0 12px #facc15);
+            transition: all 0.6s ease;
+        }
+
+        /* Tlačítka na tabuli */
+        .big-choice-btn {
+            transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+        .big-choice-btn:active:not(:disabled) {
+            transform: scale(0.95) translateY(3px);
+        }
+
+        /* Efekt zatřesení karty při chybě */
+        .card-shake {
+            animation: shakeX 0.42s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shakeX {
+            10%, 90% { transform: translateX(-4px); }
+            20%, 80% { transform: translateX(6px); }
+            30%, 50%, 70% { transform: translateX(-8px); }
+            40%, 60% { transform: translateX(8px); }
+        }
+
+        /* Canvas pro konfety */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Zvýrazněné políčko pro doplnění písmene */
+        .blank-slot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.15em;
+            height: 1.25em;
+            padding: 0 0.18em;
+            margin: 0 0.04em;
+            border-radius: 0.3em;
+            background: #fef3c7;
+            border: 3px dashed #c2410c;
+            color: #b45309;
+            font-weight: 900;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+        }
+
+        .blank-correct {
+            background: #dcfce7;
+            border: 3px solid #16a34a;
+            color: #15803d;
+        }
+
+        .blank-wrong {
+            background: #fee2e2;
+            border: 3px solid #dc2626;
+            color: #b91c1c;
+        }
+
+        /* Aktivní krok na cestě */
+        .step-node-current {
+            filter: drop-shadow(0 0 8px #fde047);
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col justify-between overflow-hidden relative">
+
+    <!-- Sněhové vločky -->
+    <div id="snowLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Konfety při výhře -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- HORNÍ LIŠTA: Název, režim, skóre a ovládání -->
+    <header class="relative z-10 w-full px-3 sm:px-5 pt-2.5 pb-1.5 shrink-0">
+        <div class="max-w-[1600px] mx-auto wood-panel rounded-3xl px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Název aplikace -->
+            <div class="flex items-center gap-2.5">
+                <span class="text-3xl sm:text-4xl drop-shadow">🍪</span>
+                <div>
+                    <h1 class="text-lg sm:text-2xl lg:text-3xl font-bold text-amber-200 leading-none tracking-wide">
+                        Perníčkova cesta
+                    </h1>
+                    <p class="text-xs sm:text-sm text-amber-100/90 font-semibold leading-tight mt-0.5">
+                        Vyjmenovaná slova po B • 3. třída ZŠ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Přepínač režimu -->
+            <div class="flex items-center gap-1.5 sm:gap-2" role="group" aria-label="Režim hry">
+                <button data-mode="mix" class="mode-btn px-3 sm:px-4 py-1.5 rounded-2xl text-xs sm:text-sm lg:text-base font-extrabold border-2 transition-all bg-amber-400 text-amber-950 border-amber-100 shadow">
+                    ✨ Mix (vše)
+                </button>
+                <button data-mode="short" class="mode-btn px-3 sm:px-4 py-1.5 rounded-2xl text-xs sm:text-sm lg:text-base font-extrabold border-2 transition-all bg-amber-950/60 text-amber-100 border-amber-200/40 hover:bg-amber-900">
+                    Krátké i / y
+                </button>
+                <button data-mode="long" class="mode-btn px-3 sm:px-4 py-1.5 rounded-2xl text-xs sm:text-sm lg:text-base font-extrabold border-2 transition-all bg-amber-950/60 text-amber-100 border-amber-200/40 hover:bg-amber-900">
+                    Dlouhé í / ý
+                </button>
+            </div>
+
+            <!-- Statistiky + QR pro tablety + Zvuk + Restart -->
+            <div class="flex items-center gap-2">
+                <div class="hidden sm:flex items-center gap-2.5 bg-amber-950/60 border border-amber-200/35 rounded-2xl px-3 py-1 text-sm font-extrabold">
+                    <span class="text-emerald-300" id="statCorrect">✔ 0</span>
+                    <span class="text-amber-200/50">|</span>
+                    <span class="text-rose-300" id="statWrong">✖ 0</span>
+                </div>
+                <button id="openQrBtn" title="Zobrazit QR kód pro tablety" class="big-choice-btn inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-2 border-emerald-200/80 text-white font-extrabold text-xs sm:text-sm lg:text-base transition-all shadow">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <path d="M14 14h3v3h-3z"/>
+                        <path d="M20 14v3"/>
+                        <path d="M14 20h6"/>
+                    </svg>
+                    <span class="hidden sm:inline">QR pro tablety</span>
+                </button>
+                <button id="soundBtn" title="Zapnout / vypnout zvuk" class="px-3 py-1.5 rounded-2xl bg-amber-950/70 hover:bg-amber-900 border border-amber-200/50 text-amber-100 font-bold text-sm sm:text-base transition-all">
+                    <span id="soundIcon">🔊</span>
+                </button>
+                <button id="restartTopBtn" class="px-3 sm:px-4 py-1.5 rounded-2xl bg-rose-700 hover:bg-rose-600 border-2 border-rose-300/70 text-white font-extrabold text-xs sm:text-sm lg:text-base transition-all shadow">
+                    🔄 Znovu
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HLAVNÍ PRACOVNÍ PLOCHA (16:9 bez scrollování) -->
+    <main class="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 pb-3 pt-1 flex flex-col lg:flex-row items-stretch justify-center gap-3 sm:gap-5 min-h-0">
+
+        <!-- LEVÁ ČÁST (větší): SVG BLUDIŠTĚ S PERNÍČKEM A CHALOUPKOU -->
+        <section class="w-full lg:w-[60%] flex flex-col justify-center min-h-0">
+            <div class="relative w-full h-full max-h-[calc(100vh-105px)] rounded-3xl border-4 border-[#f7e3c3] shadow-2xl overflow-hidden bg-gradient-to-b from-[#d8efff] via-[#eef8ff] to-[#dff2e6]">
+                
+                <!-- Štítek aktuálního kroku v rohu bludiště -->
+                <div class="absolute top-3 left-3 z-20 px-4 py-1.5 rounded-full bg-[#5a3217]/90 border-2 border-[#f7e3c3] text-amber-100 font-black text-sm sm:text-lg shadow-lg flex items-center gap-2">
+                    <span>👣</span>
+                    <span id="stepBadge">Krok 0 / 12</span>
+                </div>
+
+                <!-- SVG BLUDIŠTĚ -->
+                <svg id="mazeSvg" viewBox="0 0 900 580" class="w-full h-full block" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <!-- Gradient cesty -->
+                        <linearGradient id="pathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f6e3c5"/>
+                            <stop offset="100%" stop-color="#ecd0a5"/>
+                        </linearGradient>
+                        <!-- Živý plot / zeď bludiště -->
+                        <linearGradient id="hedgeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#2f6f44"/>
+                            <stop offset="100%" stop-color="#194228"/>
+                        </linearGradient>
+                        <!-- Perníková stěna chaloupky -->
+                        <linearGradient id="gingerWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#c26f32"/>
+                            <stop offset="100%" stop-color="#8b4513"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Zasněžené kopce v pozadí -->
+                    <ellipse cx="180" cy="540" rx="280" ry="95" fill="#e6f4ea" />
+                    <ellipse cx="720" cy="540" rx="290" ry="100" fill="#e2f2e8" />
+                    <path d="M0,95 Q220,30 450,80 T900,65 L900,0 L0,0 Z" fill="#c7e4fa" opacity="0.65"/>
+
+                    <!-- ZDI / ŽIVÉ PLOTY BLUDIŠTĚ -->
+                    <g id="mazeWalls" fill="url(#hedgeGrad)" stroke="#143320" stroke-width="3">
+                        <!-- Horní okrajový plot -->
+                        <rect x="35" y="42" width="540" height="32" rx="16"/>
+                        <!-- Vnitřní zeď 1 (mezi 1. a 2. řadou) -->
+                        <rect x="195" y="182" width="490" height="34" rx="17"/>
+                        <!-- Vnitřní zeď 2 (mezi 2. a 3. řadou) -->
+                        <rect x="35" y="346" width="535" height="34" rx="17"/>
+                        <!-- Spodní okrajový plot -->
+                        <rect x="205" y="510" width="650" height="30" rx="15"/>
+                        <!-- Sníh na plotech -->
+                        <path d="M50,42 Q120,36 190,42 Q320,35 450,42 Q510,36 560,42" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M210,182 Q330,175 450,182 Q570,175 670,182" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M50,346 Q180,339 320,346 Q450,339 555,346" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M220,510 Q420,504 620,510 Q740,504 840,510" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Zasněžené stromečky a cukrová výzdoba kolem bludiště -->
+                    <g id="forestDecor">
+                        <!-- Stromeček vlevo nahoře -->
+                        <g transform="translate(88, 128)">
+                            <rect x="-5" y="18" width="10" height="14" fill="#6b3e1b"/>
+                            <polygon points="0,-32 -22,0 22,0" fill="#1e5631"/>
+                            <polygon points="0,-16 -28,18 28,18" fill="#164225"/>
+                            <path d="M-12,-14 L0,-32 L12,-14 Z" fill="#ffffff" opacity="0.85"/>
+                        </g>
+                        <!-- Stromeček uprostřed vpravo -->
+                        <g transform="translate(795, 290)">
+                            <rect x="-6" y="20" width="12" height="16" fill="#6b3e1b"/>
+                            <polygon points="0,-38 -26,0 26,0" fill="#1e5631"/>
+                            <polygon points="0,-18 -32,20 32,20" fill="#164225"/>
+                            <path d="M-14,-18 L0,-38 L14,-18 Z" fill="#ffffff" opacity="0.85"/>
+                        </g>
+                        <!-- Stromeček dole uprostřed -->
+                        <g transform="translate(790, 445)">
+                            <rect x="-5" y="18" width="10" height="14" fill="#6b3e1b"/>
+                            <polygon points="0,-30 -22,0 22,0" fill="#1e5631"/>
+                            <polygon points="0,-14 -26,18 26,18" fill="#164225"/>
+                            <path d="M-11,-15 L0,-30 L11,-15 Z" fill="#ffffff" opacity="0.85"/>
+                        </g>
+                        <!-- Červenobílá cukrová hůlka 1 -->
+                        <g transform="translate(275, 165) rotate(-12)">
+                            <path d="M0,18 L0,-8 A7,7 0 0,1 14,-8" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                            <path d="M0,18 L0,-8 A7,7 0 0,1 14,-8" fill="none" stroke="#dc2626" stroke-width="6" stroke-dasharray="5 5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Červenobílá cukrová hůlka 2 -->
+                        <g transform="translate(495, 326) rotate(14)">
+                            <path d="M0,18 L0,-8 A7,7 0 0,1 14,-8" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                            <path d="M0,18 L0,-8 A7,7 0 0,1 14,-8" fill="none" stroke="#dc2626" stroke-width="6" stroke-dasharray="5 5" stroke-linecap="round"/>
+                        </g>
+                    </g>
+
+                    <!-- KLIKATÁ CESTA BLUDIŠTĚM (12 kroků: 0 -> 12) -->
+                    <path id="windingPath"
+                        d="M 105,465 
+                           L 275,465 L 445,465 L 615,465 
+                           C 700,465 700,465 700,400 L 700,285 
+                           C 700,275 680,275 620,275 L 455,275 L 285,275 L 115,275
+                           C 80,275 80,250 80,195 L 80,130
+                           C 80,120 110,120 165,120 L 330,120 L 495,120 L 665,120"
+                        fill="none" stroke="#c89f72" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+
+                    <path
+                        d="M 105,465 
+                           L 275,465 L 445,465 L 615,465 
+                           C 700,465 700,465 700,400 L 700,285 
+                           C 700,275 680,275 620,275 L 455,275 L 285,275 L 115,275
+                           C 80,275 80,250 80,195 L 80,130
+                           C 80,120 110,120 165,120 L 330,120 L 495,120 L 665,120"
+                        fill="none" stroke="url(#pathGrad)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <!-- Vykreslená políčka kroků (doplní JavaScript) -->
+                    <g id="pathNodes"></g>
+
+                    <!-- CÍL: PERNÍKOVÁ CHALOUPKA S KAMARÁDY (vpravo nahoře) -->
+                    <g id="gingerbreadHouse" transform="translate(745, 92)">
+                        <!-- Stín pod chaloupkou -->
+                        <ellipse cx="0" cy="68" rx="88" ry="20" fill="#94a3b8" opacity="0.35"/>
+                        <!-- Komín s kouřem -->
+                        <rect x="34" y="-58" width="22" height="36" rx="4" fill="#9a4b21" stroke="#fff7ed" stroke-width="2.5"/>
+                        <circle cx="45" cy="-70" r="8" fill="#ffffff" opacity="0.7"/>
+                        <circle cx="56" cy="-84" r="11" fill="#ffffff" opacity="0.55"/>
+                        <!-- Stěny chaloupky -->
+                        <rect x="-66" y="-8" width="132" height="74" rx="10" fill="url(#gingerWall)" stroke="#5c2c0e" stroke-width="3"/>
+                        <!-- Dveře -->
+                        <path d="M-18,66 L-18,28 A18,18 0 0,1 18,28 L18,66 Z" fill="#5c2c0e" stroke="#fde68a" stroke-width="3"/>
+                        <circle cx="9" cy="48" r="3" fill="#fde047"/>
+                        <!-- Okénka (při výhře se rozzáří) -->
+                        <rect id="winLeft" x="-52" y="14" width="24" height="24" rx="5" fill="#fef08a" stroke="#ffffff" stroke-width="3"/>
+                        <rect id="winRight" x="28" y="14" width="24" height="24" rx="5" fill="#fef08a" stroke="#ffffff" stroke-width="3"/>
+                        <!-- Střecha s krémovou polevou -->
+                        <polygon points="-84,-2 0,-68 84,-2" fill="#7c3812" stroke="#5c2c0e" stroke-width="3"/>
+                        <path d="M-84,-2 L0,-68 L84,-2 Q72,10 60,-2 Q48,10 36,-2 Q24,10 12,-2 Q0,10 -12,-2 Q-24,10 -36,-2 Q-48,10 -60,-2 Q-72,10 -84,-2 Z" fill="#fffaf0"/>
+                        <!-- Barevné lentilky na střeše -->
+                        <circle cx="-26" cy="-24" r="5" fill="#ef4444"/>
+                        <circle cx="0" cy="-38" r="5" fill="#facc15"/>
+                        <circle cx="26" cy="-24" r="5" fill="#3b82f6"/>
+                        <circle cx="-12" cy="-14" r="4.5" fill="#22c55e"/>
+                        <circle cx="14" cy="-14" r="4.5" fill="#ec4899"/>
+                        <!-- Kamarádi perníčci mávající před chaloupkou -->
+                        <g class="friend-wave" transform="translate(-44, 62)">
+                            <circle cx="0" cy="-18" r="8" fill="#c67c3b"/>
+                            <rect x="-6" y="-10" width="12" height="14" rx="5" fill="#c67c3b"/>
+                            <circle cx="-2.5" cy="-20" r="1.5" fill="#fff"/>
+                            <circle cx="2.5" cy="-20" r="1.5" fill="#fff"/>
+                            <path d="M-3,-15 Q0,-12 3,-15" fill="none" stroke="#fff" stroke-width="1.5"/>
+                            <!-- Růžová mašlička -->
+                            <circle cx="0" cy="-9" r="2.2" fill="#ec4899"/>
+                        </g>
+                        <g class="friend-wave" transform="translate(46, 62)" style="animation-delay: 0.4s;">
+                            <circle cx="0" cy="-18" r="8" fill="#c67c3b"/>
+                            <rect x="-6" y="-10" width="12" height="14" rx="5" fill="#c67c3b"/>
+                            <circle cx="-2.5" cy="-20" r="1.5" fill="#fff"/>
+                            <circle cx="2.5" cy="-20" r="1.5" fill="#fff"/>
+                            <path d="M-3,-15 Q0,-12 3,-15" fill="none" stroke="#fff" stroke-width="1.5"/>
+                            <!-- Červený motýlek -->
+                            <circle cx="0" cy="-9" r="2.2" fill="#ef4444"/>
+                        </g>
+                        <text x="0" y="-82" text-anchor="middle" font-size="16" font-weight="900" fill="#7c2d12">CÍL</text>
+                    </g>
+
+                    <!-- Nápis START -->
+                    <text x="105" y="514" text-anchor="middle" font-size="16" font-weight="900" fill="#14532d">START</text>
+
+                    <!-- HLAVNÍ POSTAVIČKA: PERNÍČEK -->
+                    <g id="gingerbreadHero" transform="translate(105, 465)">
+                        <g id="heroInner">
+                            <!-- Stín -->
+                            <ellipse cx="0" cy="18" rx="18" ry="6" fill="rgba(0,0,0,0.22)"/>
+                            <!-- Tělo / ruce / nohy -->
+                            <circle cx="-16" cy="-4" r="6" fill="#c47434" stroke="#6b3410" stroke-width="2"/>
+                            <circle cx="16" cy="-4" r="6" fill="#c47434" stroke="#6b3410" stroke-width="2"/>
+                            <rect x="-10" y="6" width="8" height="14" rx="4" fill="#c47434" stroke="#6b3410" stroke-width="2"/>
+                            <rect x="2" y="6" width="8" height="14" rx="4" fill="#c47434" stroke="#6b3410" stroke-width="2"/>
+                            <rect x="-13" y="-12" width="26" height="24" rx="10" fill="#c47434" stroke="#6b3410" stroke-width="2"/>
+                            <!-- Hlava -->
+                            <circle cx="0" cy="-24" r="14" fill="#c47434" stroke="#6b3410" stroke-width="2"/>
+                            <!-- Poleva na hlavě -->
+                            <path d="M-11,-32 Q0,-40 11,-32" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Oči a úsměv -->
+                            <circle cx="-5" cy="-26" r="2.2" fill="#ffffff"/>
+                            <circle cx="5" cy="-26" r="2.2" fill="#ffffff"/>
+                            <path d="M-5,-20 Q0,-15 5,-20" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                            <!-- Červená mašle -->
+                            <polygon points="-7,-11 0,-8 -7,-5" fill="#dc2626"/>
+                            <polygon points="7,-11 0,-8 7,-5" fill="#dc2626"/>
+                            <circle cx="0" cy="-8" r="2.4" fill="#ef4444"/>
+                            <!-- Knoflíčky -->
+                            <circle cx="0" cy="-1" r="2.2" fill="#22c55e"/>
+                            <circle cx="0" cy="6" r="2.2" fill="#facc15"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- PRAVÁ ČÁST: PANEL S ÚKOLEM A OBŘÍMI TLAČÍTKY -->
+        <section class="w-full lg:w-[40%] flex flex-col justify-center gap-3 sm:gap-4 min-h-0">
+            
+            <!-- Karta se slovem / větou -->
+            <div id="questionCard" class="cream-card rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center flex-1 min-h-[200px]">
+                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 font-extrabold text-xs sm:text-sm uppercase tracking-wider mb-3">
+                    <span>🍪 Doplň správné písmeno</span>
+                </div>
+
+                <!-- Hlavní věta s vynechaným písmenem -->
+                <div id="sentenceBox" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#3d210f] leading-snug my-2 px-1">
+                    Načítám úkol…
+                </div>
+
+                <!-- Zpětná vazba a krátké vysvětlení -->
+                <div id="feedbackBox" class="mt-3 w-full min-h-[68px] flex flex-col items-center justify-center rounded-2xl px-4 py-2 bg-amber-50 border-2 border-amber-200 text-[#5c3416] text-base sm:text-lg font-bold">
+                    Vyber správné písmeno a posuň perníčka k chaloupce!
+                </div>
+            </div>
+
+            <!-- DVĚ OBŘÍ DOTYKOVÁ TLAČÍTKA (i/y nebo í/ý) -->
+            <div class="grid grid-cols-2 gap-4 shrink-0">
+                <button id="btnSoft" class="big-choice-btn h-28 sm:h-36 lg:h-40 rounded-3xl bg-gradient-to-b from-sky-400 to-sky-600 hover:from-sky-300 hover:to-sky-500 border-4 border-sky-100 border-b-[8px] border-b-sky-800 text-white shadow-2xl flex flex-col items-center justify-center">
+                    <span id="softLabel" class="text-6xl sm:text-7xl lg:text-8xl font-black leading-none drop-shadow">i</span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-90 mt-1">měkké</span>
+                </button>
+
+                <button id="btnHard" class="big-choice-btn h-28 sm:h-36 lg:h-40 rounded-3xl bg-gradient-to-b from-rose-500 to-red-700 hover:from-rose-400 hover:to-red-600 border-4 border-rose-100 border-b-[8px] border-b-red-900 text-white shadow-2xl flex flex-col items-center justify-center">
+                    <span id="hardLabel" class="text-6xl sm:text-7xl lg:text-8xl font-black leading-none drop-shadow">y</span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-90 mt-1">tvrdé</span>
+                </button>
+            </div>
+
+            <!-- Rychlá nápověda pro tabuli -->
+            <div class="wood-panel rounded-2xl px-4 py-2 text-center text-xs sm:text-sm text-amber-100/90 font-bold shrink-0">
+                <span class="text-emerald-300">✔ Správně</span> = krok vpřed &nbsp;•&nbsp;
+                <span class="text-rose-300">✖ Špatně</span> = krok zpět &nbsp;•&nbsp;
+                Klávesnice: <kbd class="px-1.5 py-0.5 rounded bg-amber-950 border border-amber-300/40">I</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-amber-950 border border-amber-300/40">Y</kbd>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODÁLNÍ OKNO PRO QR KÓD NA TABLETY -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+        <div class="relative w-full max-w-lg cream-card rounded-3xl p-5 sm:p-7 border-[5px] border-amber-400 shadow-2xl flex flex-col items-center text-center">
+            <!-- Zavření křížkem -->
+            <button id="closeQrBtn" aria-label="Zavřít okno s QR kódem" class="absolute top-3 right-3 w-11 h-11 rounded-2xl bg-amber-100 hover:bg-rose-100 border-2 border-amber-300 hover:border-rose-400 text-[#5c3416] hover:text-rose-700 font-black text-xl transition-all flex items-center justify-center">
+                ✕
+            </button>
+
+            <h2 id="qrModalTitle" class="text-2xl sm:text-3xl font-bold text-[#7c2d12] mb-1 pr-8">
+                QR kód pro tablety
+            </h2>
+            <p class="text-sm sm:text-base font-bold text-[#5c3416] mb-4">
+                Naskenujte fotoaparátem na tabletu a otevřete si bludiště.
+            </p>
+
+            <!-- Velký vysoce kontrastní QR kód -->
+            <div class="p-4 bg-white border-4 border-[#4e2a12] rounded-3xl shadow-md mb-4 flex items-center justify-center">
+                <canvas id="qrCanvas" width="260" height="260" class="w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] block"></canvas>
+            </div>
+
+            <!-- Upozornění při otevření lokálního souboru file:// -->
+            <div id="qrLocalWarning" class="hidden w-full mb-4 px-4 py-2.5 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs sm:text-sm font-bold text-left leading-snug">
+                ⚠️ Aplikace je otevřená jen lokálně (<code class="font-mono">file://</code>). Aby ji šlo načíst na tabletech, vložte níže sdílenou webovou adresu začínající na <code class="font-mono">http://</code> nebo <code class="font-mono">https://</code> (např. ze školního webu, SharePointu nebo OneDrivu).
+            </div>
+
+            <!-- Pole pro úpravu vlastní URL -->
+            <div class="w-full text-left">
+                <label for="qrUrlInput" class="block text-xs sm:text-sm font-extrabold text-[#5c3416] mb-1.5">
+                    Adresa (URL) zakódovaná v QR kódu:
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="qrUrlInput" type="url" placeholder="https://..." class="flex-1 px-4 py-2.5 rounded-2xl border-2 border-[#d49a6a] focus:border-emerald-600 focus:outline-none text-[#3d210f] font-semibold text-sm sm:text-base bg-white">
+                    <button id="updateQrBtn" class="big-choice-btn px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-b-4 border-emerald-800 text-white font-extrabold text-sm sm:text-base shrink-0 shadow">
+                        Aktualizovat QR
+                    </button>
+                </div>
+                <p class="mt-2 text-xs font-semibold text-[#7c4a26]">
+                    Tip pro učitele: Na tabletech musí být adresa dostupná přes <code class="font-mono">http://</code> nebo <code class="font-mono">https://</code>.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODÁLNÍ OKNO PŘI DOSAŽENÍ CHALOUPKY (Krok 12) -->
+    <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+        <div class="cream-card rounded-3xl p-7 sm:p-9 max-w-lg w-full text-center border-[6px] border-amber-400 shadow-[0_0_50px_rgba(250,204,21,0.5)]">
+            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏠🍪🎉</div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-[#7c2d12] mb-2">
+                Hurá, perníček je doma!
+            </h2>
+            <p class="text-lg sm:text-xl text-[#5c3416] font-bold mb-5">
+                Dovedli jste perníčka bludištěm až do chaloupky za kamarády!
+            </p>
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="rounded-2xl bg-emerald-100 border-2 border-emerald-400 p-3">
+                    <div class="text-3xl font-black text-emerald-700" id="winCorrect">0</div>
+                    <div class="text-sm font-extrabold text-emerald-900">Správně</div>
+                </div>
+                <div class="rounded-2xl bg-rose-100 border-2 border-rose-400 p-3">
+                    <div class="text-3xl font-black text-rose-700" id="winWrong">0</div>
+                    <div class="text-sm font-extrabold text-rose-900">Špatně</div>
+                </div>
+            </div>
+            <button id="playAgainBtn" class="big-choice-btn w-full py-4 rounded-2xl bg-gradient-to-b from-emerald-500 to-green-700 hover:from-emerald-400 hover:to-green-600 border-4 border-emerald-200 border-b-[6px] border-b-green-900 text-white text-2xl font-black shadow-xl">
+                🔄 Hrát znovu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. DATABÁZE SLOV A VĚT (52 položek – vyjmenovaná slova po B)
+           ========================================================= */
+        const QUESTIONS = [
+            // --- KRÁTKÉ y (vyjmenovaná a příbuzná slova) ---
+            { before: 'B', after: 'tost z pohádky', correct: 'y', pair: ['i', 'y'], note: 'Slovo příbuzné k „být“.' },
+            { before: 'Malý b', after: 't ve městě', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „byt“.' },
+            { before: 'B', after: 'dlit u lesa', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „bydlit“.' },
+            { before: 'Ob', after: 'vatel vesnice', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „obyvatel“.' },
+            { before: 'Teplý příb', after: 'tek', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „příbytek“.' },
+            { before: 'Dřevěný náb', after: 'tek', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „nábytek“.' },
+            { before: 'Domácí dob', after: 'tek', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „dobytek“.' },
+            { before: 'Starý ob', after: 'čej', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „obyčej“.' },
+            { before: 'B', after: 'strý žáček', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „bystrý“.' },
+            { before: 'Léčivá b', after: 'lina', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „bylina“.' },
+            { before: 'Rychlá kob', after: 'la', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „kobyla“.' },
+            { before: 'Město Přib', after: 'slav', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „Přibyslav“.' },
+            { before: 'Voňavá b', after: 'linka', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „bylina“.' },
+            { before: 'B', after: 'strozraký sokol', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „bystrý“.' },
+            { before: 'Ob', after: 'čejný den', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „obyčej“.' },
+            { before: 'Zab', after: 'dlet si pokoj', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „bydlit“.' },
+            { before: 'Trvalé b', after: 'dliště', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „bydlit“.' },
+            { before: 'B', after: 'tový dům', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „byt“.' },
+            { before: 'Šikovný náb', after: 'tkář', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „nábytek“.' },
+            { before: 'Ab', after: 'chom nezapomněli', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „být“.' },
+            { before: 'Kdyb', after: 'ch uměl létat', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „být“.' },
+            { before: 'Zb', after: 'lý kousek perníku', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „být“.' },
+            { before: 'Přib', after: 'lo hodně sněhu', correct: 'y', pair: ['i', 'y'], note: 'Příbuzné ke slovu „být“.' },
+            { before: 'Velký přeb', after: 'tek jablek', correct: 'y', pair: ['i', 'y'], note: 'Vyjmenované slovo „přebytek“.' },
+            // --- KRÁTKÉ i (měkké) ---
+            { before: 'B', after: 'je dvanáct hodin', correct: 'i', pair: ['i', 'y'], note: 'Od slova „bít“ (tlouct).' },
+            { before: 'Bab', after: 'čka peče perník', correct: 'i', pair: ['i', 'y'], note: 'Není vyjmenované po B.' },
+            { before: 'Krátká slab', after: 'ka', correct: 'i', pair: ['i', 'y'], note: 'Není vyjmenované po B.' },
+            { before: 'B', after: 'blí kniha (b', after: 'blický)', correct: 'i', pair: ['i', 'y'], note: 'Cizí slovo, není vyjmenované.' },
+            { before: 'B', after: 'cí nástroje', correct: 'i', pair: ['i', 'y'], note: 'Od slova „bít“ (bubnovat).' },
+            { before: 'Dalekohled b', after: 'nokulár', correct: 'i', pair: ['i', 'y'], note: 'Není vyjmenované po B.' },
+            { before: 'Rozb', after: 'je se hrnek', correct: 'i', pair: ['i', 'y'], note: 'Od slova „bít“ (rozbít).' },
+            { before: 'Slab', after: 'čký vítr', correct: 'i', pair: ['i', 'y'], note: 'Od slova „slabý“ – po B měkké i.' },
+            { before: 'Školní b', after: 'cikl', correct: 'i', pair: ['i', 'y'], note: 'Cizí slovo (bicykl) – po B měkké i.' },
+            { before: 'Kab', after: 'net učitele', correct: 'i', pair: ['i', 'y'], note: 'Není vyjmenované po B.' },
+            { before: 'Králík hupne do kab', after: 'nky', correct: 'i', pair: ['i', 'y'], note: 'Není vyjmenované po B.' },
+            { before: 'Velký b', after: 'zon v zoo', correct: 'i', pair: ['i', 'y'], note: 'Není vyjmenované po B.' },
+            { before: 'Malá krab', after: 'ce', correct: 'i', pair: ['i', 'y'], note: 'Není vyjmenované po B.' },
+            // --- DLOUHÉ ý (vyjmenovaná a příbuzná slova) ---
+            { before: 'Chci b', after: 't zdráv', correct: 'ý', pair: ['í', 'ý'], note: 'Vyjmenované slovo „být“ (existovat).' },
+            { before: 'Silný b', after: 'k na louce', correct: 'ý', pair: ['í', 'ý'], note: 'Vyjmenované slovo „býk“.' },
+            { before: 'B', after: 'ložravec žere trávu', correct: 'ý', pair: ['í', 'ý'], note: 'Příbuzné ke slovu „bylina“.' },
+            { before: 'B', after: 'valý spolužák', correct: 'ý', pair: ['í', 'ý'], note: 'Příbuzné ke slovu „být“.' },
+            { before: 'Dob', after: 'vat starý hrad', correct: 'ý', pair: ['í', 'ý'], note: '„Dobývat“ = zmocnit se (příbuzné k „být“).' },
+            { before: 'Odb', after: 't domácí úkol', correct: 'ý', pair: ['í', 'ý'], note: '„Odbýt“ = udělat ledabyle.' },
+            { before: 'Dob', after: 't nepřátelský hrad', correct: 'ý', pair: ['í', 'ý'], note: '„Dobýt“ = zmocnit se (tvrdé ý).' },
+            { before: 'Neb', after: 't toho, pršelo', correct: 'ý', pair: ['í', 'ý'], note: 'Příbuzné ke slovu „být“.' },
+            { before: 'B', after: 'čkovité plemeno', correct: 'ý', pair: ['í', 'ý'], note: 'Příbuzné ke slovu „býk“.' },
+            { before: 'Příb', after: 'vání měsíce', correct: 'ý', pair: ['í', 'ý'], note: 'Příbuzné ke slovu „být“.' },
+            // --- DLOUHÉ í (měkké) ---
+            { before: 'B', after: 't polštářem', correct: 'í', pair: ['í', 'ý'], note: '„Bít“ = tlouct (měkké í).' },
+            { before: 'B', after: 'lý sníh', correct: 'í', pair: ['í', 'ý'], note: 'Není vyjmenované po B.' },
+            { before: 'Vaječný b', after: 'lek', correct: 'í', pair: ['í', 'ý'], note: 'Příbuzné ke slovu „bílý“.' },
+            { before: 'Zdravá b', after: 'lkovina', correct: 'í', pair: ['í', 'ý'], note: 'Příbuzné ke slovu „bílý“.' },
+            { before: 'Hodiny odb', after: 'jí poledne', correct: 'í', pair: ['í', 'ý'], note: 'Od slova „bít“ (tlouct).' },
+            { before: 'Sb', after: 'rat borůvky v lese', correct: 'í', pair: ['í', 'ý'], note: 'Není vyjmenované po B.' },
+            { before: 'Sb', after: 'rka známek', correct: 'í', pair: ['í', 'ý'], note: 'Od slova „sbírat“.' },
+            { before: 'Nab', after: 't telefon', correct: 'í', pair: ['í', 'ý'], note: '„Nabít“ = doplnit energii (měkké í).' },
+            { before: 'Vyb', after: 't baterku', correct: 'í', pair: ['í', 'ý'], note: '„Vybít“ = ztratit energii (měkké í).' },
+            { before: 'Dob', after: 't si mobil', correct: 'í', pair: ['í', 'ý'], note: '„Dobít“ = nabít energii (měkké í).' },
+            { before: 'B', after: 'da a hlad', correct: 'í', pair: ['í', 'ý'], note: 'Není vyjmenované po B.' },
+            { before: 'Nab', after: 'jet koloběžku', correct: 'í', pair: ['í', 'ý'], note: 'Od slova „nabít“ (měkké í).' }
+        ];
+
+        /* =========================================================
+           2. SOUŘADNICE 13 BODŮ CESTY V SVG (0 = start, 12 = chaloupka)
+           ========================================================= */
+        const STEP_POINTS = [
+            { x: 105, y: 465 }, // 0 - Start
+            { x: 275, y: 465 }, // 1
+            { x: 445, y: 465 }, // 2
+            { x: 615, y: 465 }, // 3
+            { x: 700, y: 390 }, // 4
+            { x: 700, y: 280 }, // 5
+            { x: 565, y: 275 }, // 6
+            { x: 410, y: 275 }, // 7
+            { x: 255, y: 275 }, // 8
+            { x: 100, y: 245 }, // 9
+            { x: 115, y: 125 }, // 10
+            { x: 350, y: 120 }, // 11
+            { x: 650, y: 120 }  // 12 - Cíl před chaloupkou
+        ];
+
+        const MAX_STEP = 12;
+        let currentStep = 0;
+        let currentMode = 'mix'; // 'mix' | 'short' | 'long'
+        let deck = [];
+        let currentQ = null;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let soundOn = true;
+        let isLocked = false;
+        let confettiId = null;
+
+        /* =========================================================
+           3. ZVUKOVÉ EFEKTY (Web Audio API)
+           ========================================================= */
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freqs, durations, type = 'sine', vol = 0.16) {
+            if (!soundOn) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            let t = audioCtx.currentTime;
+            freqs.forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(f, t);
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + durations[i]);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + durations[i] + 0.04);
+                t += durations[i] * 0.72;
+            });
+        }
+
+        const playSuccess = () => playTone([523.25, 659.25, 783.99], [0.16, 0.16, 0.28], 'sine', 0.16);
+        const playFail    = () => playTone([260, 195], [0.18, 0.28], 'triangle', 0.14);
+        const playWin     = () => playTone([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], [0.16, 0.16, 0.16, 0.26, 0.16, 0.45], 'sine', 0.18);
+
+        /* =========================================================
+           4. VYKRESLENÍ POLÍČEK CESTY A POHYB PERNÍČKA
+           ========================================================= */
+        const pathNodesEl = document.getElementById('pathNodes');
+        const heroEl = document.getElementById('gingerbreadHero');
+        const heroInnerEl = document.getElementById('heroInner');
+        const stepBadgeEl = document.getElementById('stepBadge');
+
+        function renderPathNodes() {
+            pathNodesEl.innerHTML = '';
+            STEP_POINTS.forEach((pt, i) => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', pt.x);
+                circle.setAttribute('cy', pt.y);
+                circle.setAttribute('r', i === 0 || i === MAX_STEP ? 22 : 18);
+                circle.setAttribute('id', `node-${i}`);
+                circle.setAttribute('stroke-width', '3');
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', pt.x);
+                text.setAttribute('y', pt.y + 6);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', i === MAX_STEP ? '18' : '15');
+                text.setAttribute('font-weight', '900');
+                text.setAttribute('fill', '#4e2a12');
+                text.textContent = i === 0 ? 'S' : (i === MAX_STEP ? '★' : String(i));
+
+                g.appendChild(circle);
+                g.appendChild(text);
+                pathNodesEl.appendChild(g);
+            });
+            updateNodeColors();
+        }
+
+        function updateNodeColors() {
+            STEP_POINTS.forEach((_, i) => {
+                const c = document.getElementById(`node-${i}`);
+                if (!c) return;
+                if (i < currentStep) {
+                    c.setAttribute('fill', '#86efac');
+                    c.setAttribute('stroke', '#15803d');
+                    c.classList.remove('step-node-current');
+                } else if (i === currentStep) {
+                    c.setAttribute('fill', '#fde047');
+                    c.setAttribute('stroke', '#b45309');
+                    c.classList.add('step-node-current');
+                } else {
+                    c.setAttribute('fill', '#fff8eb');
+                    c.setAttribute('stroke', '#b07a4b');
+                    c.classList.remove('step-node-current');
+                }
+            });
+            stepBadgeEl.textContent = `Krok ${currentStep} / ${MAX_STEP}`;
+        }
+
+        function moveHero(step, animationClass = '') {
+            const pt = STEP_POINTS[step];
+            heroEl.setAttribute('transform', `translate(${pt.x}, ${pt.y - 10})`);
+            if (animationClass) {
+                heroInnerEl.classList.remove('hero-hop', 'hero-sad');
+                void heroInnerEl.offsetWidth;
+                heroInnerEl.classList.add(animationClass);
+            }
+            updateNodeColors();
+        }
+
+        /* =========================================================
+           5. LOSOVÁNÍ SLOV BEZ OPAKOVÁNÍ A VYHODNOCENÍ
+           ========================================================= */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function refillDeck() {
+            let pool = QUESTIONS;
+            if (currentMode === 'short') pool = QUESTIONS.filter(q => q.pair[0] === 'i');
+            if (currentMode === 'long')  pool = QUESTIONS.filter(q => q.pair[0] === 'í');
+            deck = shuffle(pool);
+        }
+
+        const sentenceBoxEl = document.getElementById('sentenceBox');
+        const feedbackBoxEl = document.getElementById('feedbackBox');
+        const questionCardEl = document.getElementById('questionCard');
+        const btnSoft = document.getElementById('btnSoft');
+        const btnHard = document.getElementById('btnHard');
+        const softLabel = document.getElementById('softLabel');
+        const hardLabel = document.getElementById('hardLabel');
+        const statCorrectEl = document.getElementById('statCorrect');
+        const statWrongEl = document.getElementById('statWrong');
+
+        function nextQuestion() {
+            if (deck.length === 0) refillDeck();
+            currentQ = deck.pop();
+
+            // Zobraz větu s výrazným místem pro doplnění
+            sentenceBoxEl.innerHTML = `${currentQ.before}<span id="blankSlot" class="blank-slot">?</span>${currentQ.after}`;
+            softLabel.textContent = currentQ.pair[0];
+            hardLabel.textContent = currentQ.pair[1];
+            btnSoft.disabled = false;
+            btnHard.disabled = false;
+            isLocked = false;
+        }
+
+        function updateStats() {
+            statCorrectEl.textContent = `✔ ${correctCount}`;
+            statWrongEl.textContent = `✖ ${wrongCount}`;
+        }
+
+        function answer(chosen) {
+            if (isLocked || currentStep >= MAX_STEP) return;
+            isLocked = true;
+            btnSoft.disabled = true;
+            btnHard.disabled = true;
+
+            const blankEl = document.getElementById('blankSlot');
+            const isCorrect = chosen === currentQ.correct;
+
+            if (isCorrect) {
+                correctCount++;
+                blankEl.textContent = currentQ.correct;
+                blankEl.classList.add('blank-correct');
+                currentStep = Math.min(MAX_STEP, currentStep + 1);
+                moveHero(currentStep, 'hero-hop');
+                feedbackBoxEl.innerHTML = `<span class="text-emerald-700 text-xl font-black">✔ Správně!</span> <span class="text-emerald-900 text-sm sm:text-base">${currentQ.note}</span>`;
+                feedbackBoxEl.className = 'mt-3 w-full min-h-[68px] flex flex-col items-center justify-center rounded-2xl px-4 py-2 bg-emerald-100 border-2 border-emerald-400';
+
+                if (currentStep >= MAX_STEP) {
+                    playWin();
+                    celebrateWin();
+                } else {
+                    playSuccess();
+                    setTimeout(() => {
+                        feedbackBoxEl.className = 'mt-3 w-full min-h-[68px] flex flex-col items-center justify-center rounded-2xl px-4 py-2 bg-amber-50 border-2 border-amber-200 text-[#5c3416] text-base sm:text-lg font-bold';
+                        feedbackBoxEl.textContent = 'Vyber správné písmeno pro další krok!';
+                        nextQuestion();
+                    }, 1250);
+                }
+            } else {
+                wrongCount++;
+                blankEl.textContent = currentQ.correct;
+                blankEl.classList.add('blank-wrong');
+                currentStep = Math.max(0, currentStep - 1);
+                moveHero(currentStep, 'hero-sad');
+                playFail();
+
+                questionCardEl.classList.remove('card-shake');
+                void questionCardEl.offsetWidth;
+                questionCardEl.classList.add('card-shake');
+
+                feedbackBoxEl.innerHTML = `<span class="text-rose-700 text-xl font-black">✖ Správně je „${currentQ.correct}“!</span> <span class="text-rose-900 text-sm sm:text-base">${currentQ.note}</span>`;
+                feedbackBoxEl.className = 'mt-3 w-full min-h-[68px] flex flex-col items-center justify-center rounded-2xl px-4 py-2 bg-rose-100 border-2 border-rose-400';
+
+                setTimeout(() => {
+                    feedbackBoxEl.className = 'mt-3 w-full min-h-[68px] flex flex-col items-center justify-center rounded-2xl px-4 py-2 bg-amber-50 border-2 border-amber-200 text-[#5c3416] text-base sm:text-lg font-bold';
+                    feedbackBoxEl.textContent = 'Nevadí, zkusíme další slovo!';
+                    nextQuestion();
+                }, 1750);
+            }
+            updateStats();
+        }
+
+        function celebrateWin() {
+            document.getElementById('winLeft').classList.add('cottage-window-win');
+            document.getElementById('winRight').classList.add('cottage-window-win');
+            document.getElementById('winCorrect').textContent = correctCount;
+            document.getElementById('winWrong').textContent = wrongCount;
+            startConfetti();
+            setTimeout(() => {
+                const modal = document.getElementById('winModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }, 800);
+        }
+
+        function resetGame() {
+            stopConfetti();
+            const modal = document.getElementById('winModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('winLeft').classList.remove('cottage-window-win');
+            document.getElementById('winRight').classList.remove('cottage-window-win');
+            currentStep = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            updateStats();
+            refillDeck();
+            moveHero(0);
+            feedbackBoxEl.className = 'mt-3 w-full min-h-[68px] flex flex-col items-center justify-center rounded-2xl px-4 py-2 bg-amber-50 border-2 border-amber-200 text-[#5c3416] text-base sm:text-lg font-bold';
+            feedbackBoxEl.textContent = 'Vyber správné písmeno a posuň perníčka k chaloupce!';
+            nextQuestion();
+        }
+
+        /* =========================================================
+           6. OVLÁDÁNÍ TLAČÍTEK A KLÁVESNICE
+           ========================================================= */
+        btnSoft.addEventListener('click', () => answer(currentQ.pair[0]));
+        btnHard.addEventListener('click', () => answer(currentQ.pair[1]));
+        document.getElementById('restartTopBtn').addEventListener('click', resetGame);
+        document.getElementById('playAgainBtn').addEventListener('click', resetGame);
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentMode = btn.getAttribute('data-mode');
+                document.querySelectorAll('.mode-btn').forEach(b => {
+                    b.className = 'mode-btn px-3 sm:px-4 py-1.5 rounded-2xl text-xs sm:text-sm lg:text-base font-extrabold border-2 transition-all bg-amber-950/60 text-amber-100 border-amber-200/40 hover:bg-amber-900';
+                });
+                btn.className = 'mode-btn px-3 sm:px-4 py-1.5 rounded-2xl text-xs sm:text-sm lg:text-base font-extrabold border-2 transition-all bg-amber-400 text-amber-950 border-amber-100 shadow';
+                refillDeck();
+                if (currentStep < MAX_STEP) nextQuestion();
+                else resetGame();
+            });
+        });
+
+        document.getElementById('soundBtn').addEventListener('click', () => {
+            soundOn = !soundOn;
+            document.getElementById('soundIcon').textContent = soundOn ? '🔊' : '🔇';
+            if (soundOn) ensureAudio();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            const qrOpen = !qrModalEl.classList.contains('hidden');
+            if (e.key === 'Escape' && qrOpen) {
+                closeQrModal();
+                return;
+            }
+            if (qrOpen) return;
+            const k = e.key.toLowerCase();
+            if (k === 'i' || k === 'arrowleft') answer(currentQ.pair[0]);
+            if (k === 'y' || k === 'arrowright') answer(currentQ.pair[1]);
+        });
+
+        /* =========================================================
+           7. QR KÓD PRO TABLETY (QRious)
+           ========================================================= */
+        const qrModalEl = document.getElementById('qrModal');
+        const openQrBtn = document.getElementById('openQrBtn');
+        const closeQrBtn = document.getElementById('closeQrBtn');
+        const qrUrlInput = document.getElementById('qrUrlInput');
+        const updateQrBtn = document.getElementById('updateQrBtn');
+        const qrLocalWarning = document.getElementById('qrLocalWarning');
+        const qrCanvasEl = document.getElementById('qrCanvas');
+        let qrInstance = null;
+
+        function renderQrCode(urlValue) {
+            const safeUrl = (urlValue || '').trim() || window.location.href;
+            const isLocalFile = safeUrl.startsWith('file://');
+            qrLocalWarning.classList.toggle('hidden', !isLocalFile);
+
+            if (typeof QRious !== 'undefined') {
+                if (!qrInstance) {
+                    qrInstance = new QRious({
+                        element: qrCanvasEl,
+                        value: safeUrl,
+                        size: 260,
+                        level: 'H',
+                        background: '#ffffff',
+                        foreground: '#0f172a'
+                    });
+                } else {
+                    qrInstance.value = safeUrl;
+                }
+            }
+        }
+
+        function openQrModal() {
+            const currentUrl = window.location.href;
+            if (!qrUrlInput.value.trim()) {
+                qrUrlInput.value = currentUrl;
+            }
+            renderQrCode(qrUrlInput.value);
+            qrModalEl.classList.remove('hidden');
+            qrModalEl.classList.add('flex');
+        }
+
+        function closeQrModal() {
+            qrModalEl.classList.add('hidden');
+            qrModalEl.classList.remove('flex');
+        }
+
+        openQrBtn.addEventListener('click', openQrModal);
+        closeQrBtn.addEventListener('click', closeQrModal);
+        updateQrBtn.addEventListener('click', () => renderQrCode(qrUrlInput.value));
+        qrUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') renderQrCode(qrUrlInput.value);
+        });
+        // Zavření kliknutím mimo okno modalu
+        qrModalEl.addEventListener('click', (e) => {
+            if (e.target === qrModalEl) closeQrModal();
+        });
+
+        /* =========================================================
+           8. SNĚŽENÍ A OSLAVNÉ KONFETY
+           ========================================================= */
+        function initSnow() {
+            const layer = document.getElementById('snowLayer');
+            const chars = ['❄', '•', '❅', '·'];
+            for (let i = 0; i < 34; i++) {
+                const el = document.createElement('div');
+                el.className = 'snowflake';
+                el.textContent = chars[Math.floor(Math.random() * chars.length)];
+                el.style.left = `${Math.random() * 100}vw`;
+                el.style.fontSize = `${10 + Math.random() * 14}px`;
+                el.style.animationDuration = `${8 + Math.random() * 10}s`;
+                el.style.animationDelay = `${Math.random() * 10}s`;
+                layer.appendChild(el);
+            }
+        }
+
+        const cCanvas = document.getElementById('confettiCanvas');
+        const cCtx = cCanvas.getContext('2d');
+        let confetti = [];
+
+        function resizeConfetti() {
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+
+        function startConfetti() {
+            resizeConfetti();
+            const colors = ['#fde047', '#ef4444', '#22c55e', '#38bdf8', '#f472b6', '#ffffff'];
+            confetti = Array.from({ length: 150 }, () => ({
+                x: Math.random() * cCanvas.width,
+                y: Math.random() * -cCanvas.height,
+                s: 6 + Math.random() * 8,
+                vx: (Math.random() - 0.5) * 4,
+                vy: 3 + Math.random() * 4.5,
+                r: Math.random() * 360,
+                vr: (Math.random() - 0.5) * 9,
+                c: colors[Math.floor(Math.random() * colors.length)]
+            }));
+            loopConfetti();
+        }
+
+        function loopConfetti() {
+            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            confetti.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.r += p.vr;
+                if (p.y > cCanvas.height + 20) { p.y = -20; p.x = Math.random() * cCanvas.width; }
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate(p.r * Math.PI / 180);
+                cCtx.fillStyle = p.c;
+                cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
+                cCtx.restore();
+            });
+            confettiId = requestAnimationFrame(loopConfetti);
+        }
+
+        function stopConfetti() {
+            if (confettiId) { cancelAnimationFrame(confettiId); confettiId = null; }
+            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        }
+
+        /* =========================================================
+           9. SPUŠTĚNÍ HRY
+           ========================================================= */
+        window.onload = function () {
+            resizeConfetti();
+            initSnow();
+            renderPathNodes();
+            refillDeck();
+            moveHero(0);
+            nextQuestion();
+        };
+    </script>
+</body>
+</html>
