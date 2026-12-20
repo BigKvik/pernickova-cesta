@@ -546,9 +546,12 @@
         circle.setAttribute("cx", p.x);
         circle.setAttribute("cy", p.y);
         circle.setAttribute("r", r);
-        circle.setAttribute("fill", i === totalSteps ? "#ffd43b" : i === 0 ? "#8ce99a" : "#fff7ed");
-        circle.setAttribute("stroke", "#7d441f");
-        circle.setAttribute("stroke-width", "3");
+        let fill = "#fff7ed";
+        if (i === totalSteps) fill = "#ffd43b";
+        else if (backNodes.has(i)) fill = "#ff8787";
+        else if (okNodes.has(i)) fill = "#8ce99a";
+        else if (i === 0) fill = "#d3f9d8";
+        circle.setAttribute("fill", fill);
 
         const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
         txt.setAttribute("x", p.x);
