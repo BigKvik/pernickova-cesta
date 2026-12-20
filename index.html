@@ -371,7 +371,7 @@
           <path id="trailOuter" fill="none" stroke="#7d441f" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
           <path id="trailInner" fill="none" stroke="url(#pathGrad)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
           <g id="nodesLayer"></g>
-         <g id="houseLayer" transform="translate(650, 410)">
+         <g id="houseLayer" transform="translate(680, 410)">
   <!-- Stín -->
   <ellipse cx="52" cy="112" rx="64" ry="11" fill="rgba(0,0,0,0.18)" />
   <!-- Tělo chaloupky -->
@@ -484,7 +484,7 @@
   { before: "b", after: "strý chlapec", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "chytrý, hbitý" },
   { before: "b", after: "stré oči", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "pozorný, bystrý" },
   { before: "b", after: "strý rozum", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bystrý" },
-  { before: "plechový b", after: "l na vodu", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "nádoba / kbelík" },
+  { before: "ob", after: "vatelé města", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bydlet" },
   { before: "léčivé b", after: "liny", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "rostliny" },
   { before: "b", after: "linový čaj", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bylina" },
   { before: "b", after: "l jednou jeden král", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "minulý čas od být" },
@@ -604,7 +604,7 @@
       });
 
       const last = coords[coords.length - 1];
-      document.getElementById("houseLayer").setAttribute("transform", `translate(${last.x + 40}, ${last.y - 68})`);
+      document.getElementById("houseLayer").setAttribute("transform", `translate(${last.x + 65}, ${last.y - 68})`);
       updatePlayerPos();
     }
 
