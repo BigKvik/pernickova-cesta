@@ -476,6 +476,7 @@
   <script>
         const WORDS = [
   // Vyjmenovaná slova po B (krátké y / dlouhé ý)
+  { before: "b", after: "strý rozum", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "bystrý", note: "Vyjmenované slovo bystrý." },
   { before: "b", after: "t doma", ans: "ý", len: "long", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být." },
   { before: "b", after: "t ve škole", ans: "ý", len: "long", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být." },
   { before: "b", after: "t či nebýt", ans: "ý", len: "long", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být." },
@@ -489,21 +490,20 @@
   { before: "silný b", after: "k", ans: "ý", len: "long", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "býk", note: "Vyjmenované slovo býk." },
   { before: "pob", after: "vat na chatě", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (pobývat)." },
   { before: "nab", after: "t vědomosti", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (získat)." },
-  { before: "neob", after: "čejné místo", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (obyčej)." },
-  { before: "strom bab", after: "ka", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "Vyjmenované slovo", root: "babyka", note: "Vyjmenované slovo babyka (dřevina babyka / javor babyka)." },
-  { before: "krásný nábytek", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "bezne", root: "nábytek", note: "Vyjmenované slovo nábytek. (bez mezery na doplnění po B)." },
+  { before: "neob", after: "čejné místo", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "obyčej", note: "Příbuzné k vyjmenovanému slovu být (obyčej)." },
+  { before: "strom bab", after: "ka", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "babyka", note: "Vyjmenované slovo babyka (dřevina babyka / javor babyka)." },
+  { before: "krásný nábytek", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "nábytek", note: "Vyjmenované slovo nábytek. (bez mezery na doplnění po B)." },
 
   // Příbuzná slova po B
   { before: "nový nábytek do ob", after: "váku", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (bydlet)." },
   { before: "příjemné b", after: "dlení", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (bydlet)." },
   { before: "místní ob", after: "vatelé", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (bydlet)." },
-  { before: "pálí ho dobré b", after: "dlo", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu bydlet (bydlet)." },
+  { before: "pálí ho dobré b", after: "dlo", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "bydlet", note: "Příbuzné k vyjmenovanému slovu bydlet (bydlet)." },
   { before: "zab", after: "vat se čtením", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (zabývat se)." },
   { before: "b", after: "valý spolužák", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být." },
   { before: "b", after: "vá často nemocný", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být." },
   { before: "dob", after: "t hrad", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (dobýt)." },
   { before: "přib", after: "t na nádraží", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (přibýt)." },
-  { before: "b", after: "strý rozum", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "bystrý", note: "Příbuzné k vyjmenovanému slovu bystrý." },
   { before: "b", after: "linkový čaj", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "bylina", note: "Příbuzné k vyjmenovanému slovu bylina." },
   { before: "strakaté kob", after: "ly", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "kobyla", note: "Příbuzné k vyjmenovanému slovu kobyla." },
   { before: "mladý b", after: "ček", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "býk", note: "Příbuzné k vyjmenovanému slovu býk." },
