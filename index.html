@@ -489,6 +489,8 @@
     let answered = false;
     let pool = [];
     let coords = [];
+    let okNodes = new Set();
+    let backNodes = new Set();
 
     const audioCtx = window.AudioContext ? new AudioContext() : null;
     function playTone(freq, duration, type = "sine") {
@@ -608,7 +610,10 @@
       const fb = document.getElementById("feedbackBox");
       if (chosen === currentWord.ans) {
         okCount++;
+        const prevStep = step;
         step = Math.min(totalSteps, step + 1);
+        okNodes.add(prevStep);
+        backNodes.delete(step);
         gap.style.color = "#1f8a4c";
         fb.className = "feedback ok";
         fb.innerHTML = `<strong>Správně! (+1 krok)</strong><span>Slovo: ${currentWord.before}${currentWord.ans}${currentWord.after}</span>`;
@@ -616,16 +621,21 @@
         setTimeout(() => playTone(880, 0.18), 110);
       } else {
         badCount++;
-        step = Math.max(0, step - 1);
+        if (step > 0) {
+          backNodes.add(step);
+          okNodes.delete(step);
+          step = Math.max(0, step - 1);
+        }
         gap.style.color = "#c92a2a";
         fb.className = "feedback bad";
-        fb.innerHTML = `<strong>Chyba (−1 krok)</strong><span>Správně je <b>${currentWord.ans}</b> (${currentWord.hint}).</span>`;
+        fb.innerHTML = `<strong>Chyba (−1 krok)</strong><span>Správně je <b>${currentWord.ans}</b>.</span>`;
         playTone(230, 0.25, "triangle");
       }
 
       document.getElementById("okCount").textContent = okCount;
       document.getElementById("badCount").textContent = badCount;
       updatePlayerPos();
+      renderBoard();
 
       if (step >= totalSteps) {
         fb.className = "feedback ok";
@@ -639,6 +649,8 @@
     function resetGame() {
       totalSteps = Number(document.getElementById("lengthSelect").value);
       step = 0;
+      okNodes.clear();
+      backNodes.clear();
       okCount = 0;
       badCount = 0;
       document.getElementById("okCount").textContent = "0";
