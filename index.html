@@ -475,49 +475,45 @@
 
   <script>
         const WORDS = [
-  // Vyjmenovaná a příbuzná slova po B (krátké y)
-  { before: "b", after: "t doma", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "být (někde) / pobývat" },
-  { before: "b", after: "t ve škole", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "být na nějakém místě" },
-  { before: "nový nábytek do ob", after: "váku", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "souvisí s bydlením" },
-  { before: "příjemné b", after: "dlení", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bydlet" },
-  { before: "místní ob", after: "vatelé", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bydlet" },
-  { before: "b", after: "strý chlapec", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "chytrý, hbitý" },
-  { before: "b", after: "stré oči", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "pozorný, bystrý" },
-  { before: "b", after: "strý rozum", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bystrý" },
-  { before: "ob", after: "vatelé města", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bydlet" },
-  { before: "léčivé b", after: "liny", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "rostliny" },
-  { before: "b", after: "linový čaj", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova bylina" },
-  { before: "b", after: "l jednou jeden král", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "minulý čas od být" },
-  { before: "b", after: "li jsme na výletě", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "množné číslo (my)" },
-  { before: "b", after: "li jste v kině", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "množné číslo (vy)" },
-  { before: "b", after: "lí králíci", ans: "í", len: "long", cat: "Běžné slovo" },
-  { before: "pasoucí se kob", after: "ly", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "klisny" },
-  { before: "strakaté kob", after: "ly", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "od slova kobyla" },
-  { before: "naše b", after: "kyně", ans: "ý", len: "short", cat: "Vyjmenované slovo", hint: "od slova býk" },
-  { before: "mladý b", after: "ček", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "od slova býk" },
-  { before: " pálí ho dobré b", after: "dlo", ans: "y", len: "short", cat: "Příbuzné slovo", root: "být", hint: "od slova bydlet" },
+  // Vyjmenovaná slova po B (krátké y / dlouhé ý)
+  { before: "b", after: "t doma", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být." },
+  { before: "b", after: "t ve škole", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být." },
+  { before: "b", after: "t či nebýt", ans: "ý", len: "long", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být." },
+  { before: "b", after: "l jednou jeden král", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být (minulý čas)." },
+  { before: "b", after: "li jsme na výletě", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být (množné číslo)." },
+  { before: "b", after: "li jste v kině", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "být", note: "Vyjmenované slovo být (množné číslo)." },
+  { before: "b", after: "strý chlapec", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "bystrý", note: "Vyjmenované slovo bystrý." },
+  { before: "b", after: "stré oči", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "bystrý", note: "Vyjmenované slovo bystrý." },
+  { before: "léčivé b", after: "liny", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "bylina", note: "Vyjmenované slovo bylina." },
+  { before: "pasoucí se kob", after: "ly", ans: "y", len: "short", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "kobyla", note: "Vyjmenované slovo kobyla." },
+  { before: "silný b", after: "k", ans: "ý", len: "long", cat: "Vyjmenované slovo", type: "vyjmenovane", root: "býk", note: "Vyjmenované slovo býk." },
 
-  // Dlouhé ý po B
-  { before: "zab", after: "vat se čtením", ans: "ý", len: "short", cat: "Příbuzné slovo", hint: "od slova zabývat se" },
-  { before: "b", after: "t či nebýt", ans: "ý", len: "long", cat: "Vyjmenované slovo", root: "být", hint: "neurčitý tvar slovesa" },
-  { before: "silný b", after: "k", ans: "ý", len: "long", cat: "Vyjmenované slovo", root: "býk", hint: "samec skotu" },
-  { before: "mladý b", after: "ček", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "býk", hint: "od slova býk" },
-  { before: "b", after: "čí síla", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "býk", hint: "od slova býk" },
-  { before: "b", after: "valý spolužák", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "někdo, kdo dřív byl" },
-  { before: "b", after: "vá často nemocný", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "opakující se děj" },
-  { before: "dob", after: "t hrad", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "zmocnit se / zdolat" },
-  { before: "přib", after: "t na nádraží", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "přijít / dorazit" },
+  // Příbuzná slova po B
+  { before: "nový nábytek do ob", after: "váku", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (bydlet)." },
+  { before: "příjemné b", after: "dlení", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (bydlet)." },
+  { before: "místní ob", after: "vatelé", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (bydlet)." },
+  { before: "pálí ho dobré b", after: "dlo", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (bydlet)." },
+  { before: "zab", after: "vat se čtením", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (zabývat se)." },
+  { before: "b", after: "valý spolužák", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být." },
+  { before: "b", after: "vá často nemocný", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být." },
+  { before: "dob", after: "t hrad", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (dobýt)." },
+  { before: "přib", after: "t na nádraží", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "být", note: "Příbuzné k vyjmenovanému slovu být (přibýt)." },
+  { before: "b", after: "strý rozum", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "bystrý", note: "Příbuzné k vyjmenovanému slovu bystrý." },
+  { before: "b", after: "linový čaj", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "bylina", note: "Příbuzné k vyjmenovanému slovu bylina." },
+  { before: "strakaté kob", after: "ly", ans: "y", len: "short", cat: "Příbuzné slovo", type: "pribuzne", root: "kobyla", note: "Příbuzné k vyjmenovanému slovu kobyla." },
+  { before: "mladý b", after: "ček", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "býk", note: "Příbuzné k vyjmenovanému slovu býk." },
+  { before: "b", after: "čí síla", ans: "ý", len: "long", cat: "Příbuzné slovo", type: "pribuzne", root: "býk", note: "Příbuzné k vyjmenovanému slovu býk." },
 
-  // Běžná slova a spojení s měkkým i / í po B
-  { before: "měkká b", after: "ložka", ans: "i", len: "short", cat: "Běžné slovo", hint: "měkké i po b" },
-  { before: "hrdinská b", after: "tva", ans: "i", len: "short", cat: "Běžné slovo", hint: "boj" },
-  { before: "jízda na b", after: "ciklu", ans: "i", len: "short", cat: "Běžné slovo", hint: "předpona bi-" },
-  { before: "sladký b", after: "skvit", ans: "i", len: "short", cat: "Běžné slovo", hint: "cukrovinka" },
-  { before: "jídelní př", after: "bor", ans: "i", len: "short", cat: "Běžné slovo", hint: "lžíce, vidlička, nůž" },
-  { before: "b", after: "t do bubnu", ans: "í", len: "long", cat: "Běžné slovo", hint: "udeřit, mlátit" },
-  { before: "b", after: "lí sníh", ans: "í", len: "long", cat: "Běžné slovo", hint: "má bílou barvu" },
-  { before: "b", after: "lí králíci", ans: "í", len: "long", cat: "Běžné slovo", hint: "od slova bílý" },
-  ];
+  // Běžná slova (nejsou vyjmenovaná ani příbuzná k vyjmenovaným)
+  { before: "měkká b", after: "ložka", ans: "i", len: "short", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (měkké i po b)." },
+  { before: "hrdinská b", after: "tva", ans: "i", len: "short", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (měkké i po b)." },
+  { before: "jízda na b", after: "ciklu", ans: "i", len: "short", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (předpona bi-)." },
+  { before: "sladký b", after: "skvit", ans: "i", len: "short", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (měkké i po b)." },
+  { before: "jídelní př", after: "bor", ans: "i", len: "short", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (předpona pří-)." },
+  { before: "b", after: "t do bubnu", ans: "í", len: "long", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (bít = udeřit)." },
+  { before: "b", after: "lí sníh", ans: "í", len: "long", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (bílý)." },
+  { before: "b", after: "lí králíci", ans: "í", len: "long", cat: "Běžné slovo", type: "bezne", root: null, note: "Běžné slovo (bílý)." }
+];
     let totalSteps = 30;
     let step = 0;
     let okCount = 0;
@@ -648,16 +644,26 @@
       const gap = document.getElementById("gapSlot");
       gap.textContent = currentWord.ans;
 
-      const fb = document.getElementById("feedbackBox");
+    const fb = document.getElementById("feedbackBox");
       if (chosen === currentWord.ans) {
         okCount++;
         const prevStep = step;
         step = Math.min(totalSteps, step + 1);
         okNodes.add(prevStep);
         backNodes.delete(step);
+
         gap.style.color = "#1f8a4c";
         fb.className = "feedback ok";
-        fb.innerHTML = `<strong>Správně! (+1 krok)</strong><span>Slovo: ${currentWord.before}${currentWord.ans}${currentWord.after}</span>`;
+
+        const explain = currentWord.type === "vyjmenovane"
+          ? `Přímo vyjmenované slovo (${currentWord.root}).`
+          : currentWord.type === "pribuzne"
+            ? `Příbuzné slovo k vyjmenovanému slovu ${currentWord.root}.`
+            : "Běžné slovo (nejde o vyjmenované slovo po B).";
+
+        const wordText = `${currentWord.before}${currentWord.ans}${currentWord.after}`;
+        fb.innerHTML = `<strong>Správně! (+1 krok)</strong><span>Slovo: <b>${wordText}</b> — ${explain}</span>`;
+
         playTone(660, 0.14);
         setTimeout(() => playTone(880, 0.18), 110);
       } else {
