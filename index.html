@@ -404,8 +404,7 @@
           <span id="remainingBadge">Zbývá: 30 kroků</span>
         </div>
         <div class="word-box" id="wordBox">b<span class="gap-slot" id="gapSlot">_</span>t</div>
-        <div class="hint-text" id="hintText">Vyber správné písmeno, aby perníček postoupil dopředu.</div>
-      </div>
+        </div>
 
       <div class="answer-grid">
         <button class="btn-choice" id="choiceSoft" type="button">i</button>
@@ -596,7 +595,6 @@
       document.getElementById("categoryBadge").textContent = currentWord.cat;
       document.getElementById("wordBox").innerHTML =
         `${currentWord.before}<span class="gap-slot" id="gapSlot">_</span>${currentWord.after}`;
-      document.getElementById("hintText").textContent = `Nápověda: ${currentWord.hint}`;
       document.getElementById("feedbackBox").className = "feedback";
       document.getElementById("feedbackBox").textContent = "Vyber správné písmeno pro posun perníčka.";
     }
