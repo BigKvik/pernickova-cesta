@@ -474,7 +474,7 @@
   </div>
 
   <script>
-    const WORDS = [
+        const WORDS = [
   // Vyjmenovaná a příbuzná slova po B (krátké y)
   { before: "b", after: "t doma", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "být (někde) / pobývat" },
   { before: "b", after: "t ve škole", ans: "y", len: "short", cat: "Vyjmenované slovo", hint: "být na nějakém místě" },
@@ -498,12 +498,14 @@
   { before: "zab", after: "vat se čtením", ans: "y", len: "short", cat: "Příbuzné slovo", hint: "od slova zabývat se" },
 
   // Dlouhé ý po B
-  { before: "b", after: "t či nebýt", ans: "ý", len: "long", cat: "Vyjmenované slovo", hint: "neurčitý tvar slovesa" },
-  { before: "silný b", after: "k", ans: "ý", len: "long", cat: "Vyjmenované slovo", hint: "samec skotu" },
-  { before: "b", after: "valý spolužák", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "někdo, kdo dřív byl" },
-  { before: "b", after: "vá často nemocný", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "opakující se děj" },
-  { before: "dob", after: "t hrad", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "zmocnit se / zdolat" },
-  { before: "přib", after: "t na nádraží", ans: "ý", len: "long", cat: "Příbuzné slovo", hint: "přijít / dorazit" },
+  { before: "b", after: "t či nebýt", ans: "ý", len: "long", cat: "Vyjmenované slovo", root: "být", hint: "neurčitý tvar slovesa" },
+  { before: "silný b", after: "k", ans: "ý", len: "long", cat: "Vyjmenované slovo", root: "býk", hint: "samec skotu" },
+  { before: "mladý b", after: "ček", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "býk", hint: "od slova býk" },
+  { before: "b", after: "čí síla", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "býk", hint: "od slova býk" },
+  { before: "b", after: "valý spolužák", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "někdo, kdo dřív byl" },
+  { before: "b", after: "vá často nemocný", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "opakující se děj" },
+  { before: "dob", after: "t hrad", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "zmocnit se / zdolat" },
+  { before: "přib", after: "t na nádraží", ans: "ý", len: "long", cat: "Příbuzné slovo", root: "být", hint: "přijít / dorazit" },
 
   // Běžná slova a spojení s měkkým i / í po B
   { before: "měkká b", after: "ložka", ans: "i", len: "short", cat: "Běžné slovo", hint: "měkké i po b" },
